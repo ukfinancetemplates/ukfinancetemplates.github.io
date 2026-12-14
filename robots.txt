@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ukfinancetemplates.github.io/sitemap.xml

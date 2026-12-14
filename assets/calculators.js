@@ -1,0 +1,551 @@
+(function () {
+  "use strict";
+
+  function gbp(val) {
+    var num = Number(val || 0);
+    var sign = num < 0 ? "-" : "";
+    var abs = Math.abs(num);
+    return (
+      sign +
+      "£" +
+      abs.toLocaleString("en-GB", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })
+    );
+  }
+
+  function gbp0(val) {
+    var num = Number(val || 0);
+    var sign = num < 0 ? "-" : "";
+    return sign + "£" + Math.round(Math.abs(num)).toLocaleString("en-GB");
+  }
+
+  function pct(val) {
+    return Number(val || 0).toFixed(1) + "%";
+  }
+
+  function setText(id, txt) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  }
+
+  function setClass(id, baseClass, extraClass) {
+    var el = document.getElementById(id);
+    if (el) el.className = extraClass ? baseClass + " " + extraClass : baseClass;
+  }
+
+  function renderStackedBar(containerId, segments) {
+    var el = document.getElementById(containerId);
+    if (!el) return;
+    var total = 0;
+    for (var i = 0; i < segments.length; i++) {
+      total += Math.max(0, Number(segments[i].value || 0));
+    }
+    if (total <= 0) total = 1;
+
+    var rects = "";
+    var legend = "";
+    var x = 0;
+    for (var j = 0; j < segments.length; j++) {
+      var seg = segments[j];
+      var v = Math.max(0, Number(seg.value || 0));
+      var w = (v / total) * 100;
+      if (w > 0) {
+        rects +=
+          '<rect x="' +
+          x.toFixed(2) +
+          '%" y="0" width="' +
+          w.toFixed(2) +
+          '%" height="14" fill="' +
+          seg.color +
+          '" />';
+        x += w;
+      }
+      legend +=
+        '<span class="legend-item"><span class="legend-swatch" style="background:' +
+        seg.color +
+        '"></span>' +
+        seg.label +
+        ": <strong>" +
+        gbp0(v) +
+        "</strong></span>";
+    }
+
+    el.innerHTML =
+      '<svg width="100%" height="14" viewBox="0 0 100 14" preserveAspectRatio="none" role="img" aria-label="Breakdown chart" style="border-radius:7px;overflow:hidden;background:#E2DDD3;">' +
+      rects +
+      "</svg>" +
+      '<div class="bar-legend">' +
+      legend +
+      "</div>";
+  }
+
+  function readQueryParams(form) {
+    if (!window.URLSearchParams) return;
+    var params = new URLSearchParams(window.location.search);
+    params.forEach(function (value, key) {
+      var input = form.elements.namedItem(key);
+      if (!input) return;
+      if (input.type === "checkbox") {
+        input.checked = value === "1" || value === "true";
+      } else {
+        input.value = value;
+      }
+    });
+  }
+
+  function syncQueryParams(form) {
+    if (!window.history || !window.history.replaceState || !window.URLSearchParams) return;
+    var params = new URLSearchParams();
+    for (var i = 0; i < form.elements.length; i++) {
+      var el = form.elements[i];
+      if (!el.name) continue;
+      if (el.type === "checkbox") {
+        params.set(el.name, el.checked ? "1" : "0");
+      } else {
+        params.set(el.name, el.value);
+      }
+    }
+    var nextUrl = window.location.pathname + "?" + params.toString() + window.location.hash;
+    try {
+      window.history.replaceState(null, "", nextUrl);
+    } catch (err) {
+      // Ignore file:// or restricted history errors
+    }
+  }
+
+  function applyPreset(form, rawJson) {
+    try {
+      var data = JSON.parse(rawJson);
+      Object.keys(data).forEach(function (k) {
+        var el = form.elements.namedItem(k);
+        if (!el) return;
+        if (el.type === "checkbox") {
+          el.checked = Boolean(data[k]);
+        } else {
+          el.value = String(data[k]);
+        }
+      });
+    } catch (err) {
+      // Ignore malformed preset
+    }
+  }
+
+  function bindPresets(form, onUpdate) {
+    var btns = document.querySelectorAll(".preset-btn[data-preset]");
+    btns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        btns.forEach(function (b) {
+          b.classList.remove("is-active");
+        });
+        btn.classList.add("is-active");
+        applyPreset(form, btn.getAttribute("data-preset"));
+        onUpdate(true);
+      });
+    });
+  }
+
+  function initTakeHome(form, rates) {
+    function render(pushUrl) {
+      var res = window.UKTaxEngine.calcTakeHome(
+        {
+          salary: form.salary.value,
+          pensionPct: form.pensionPct.value,
+          plan: form.plan.value,
+          hasPostgrad: form.hasPostgrad.checked,
+          isaUsed: form.isaUsed ? form.isaUsed.value : 0,
+          taxYear: "2026/27"
+        },
+        rates
+      );
+      setText("out-net-annual", gbp(res.netAnnual));
+      setText("out-net-monthly", gbp(res.netMonthly) + " a month after deductions");
+      setText("out-adjusted-gross", gbp(res.adjustedGross));
+      setText("out-personal-allowance", gbp(res.personalAllowance));
+      setText("out-income-tax", gbp(res.incomeTax));
+      setText("out-class1-ni", gbp(res.class1NI));
+      setText("out-student-loan", gbp(res.studentLoan));
+      setText("out-pension-contrib", gbp(res.pensionContribution));
+      setText("out-marginal-rate", pct(res.marginalTaxAndNiPct));
+      setText("out-isa-remaining", gbp0(res.isaRemaining) + " left of £20,000");
+
+      var alertEl = document.getElementById("out-trap-banner");
+      if (alertEl) {
+        if (res.in100kTrapBand) {
+          alertEl.className = "status-banner is-warn";
+          alertEl.textContent =
+            "You are in the 62% Personal Allowance taper band. Sacrificing " +
+            gbp0(res.sacrificeNeeded) +
+            " extra into your pension restores your full £12,570 allowance.";
+        } else if (res.trapTriggered) {
+          alertEl.className = "status-banner is-warn";
+          alertEl.textContent =
+            "Your adjusted pay exceeds £100,000. Put " +
+            gbp0(res.sacrificeNeeded) +
+            " into a pension or Gift Aid to protect funded childcare eligibility.";
+        } else {
+          alertEl.className = "status-banner is-good";
+          alertEl.textContent =
+            "Adjusted pay is within £100,000, so you keep your full £12,570 Personal Allowance.";
+        }
+      }
+
+      renderStackedBar("out-bar", [
+        { label: "Take-home pay", value: res.netAnnual, color: "#14533C" },
+        { label: "Income Tax", value: res.incomeTax, color: "#2563EB" },
+        { label: "Class 1 NI", value: res.class1NI, color: "#D97706" },
+        { label: "Pension", value: res.pensionContribution, color: "#059669" },
+        { label: "Student Loan", value: res.studentLoan, color: "#64748B" }
+      ]);
+      if (pushUrl) syncQueryParams(form);
+    }
+    readQueryParams(form);
+    bindPresets(form, render);
+    form.addEventListener("input", function () { render(true); });
+    form.addEventListener("change", function () { render(true); });
+    render(false);
+  }
+
+  function init100kTrap(form, rates) {
+    function render(pushUrl) {
+      var res = window.UKTaxEngine.calc100kTrap(
+        {
+          grossSalary: form.grossSalary.value,
+          existingPension: form.existingPension.value,
+          childrenUnder4: form.childrenUnder4.value,
+          giftAid: form.giftAid.value
+        },
+        rates
+      );
+      setText("out-combined-gain", gbp0(res.combinedWealthGain));
+      setText(
+        "out-combined-sub",
+        res.sacrificeNeeded > 0
+          ? "Sacrifice " + gbp0(res.sacrificeNeeded) + " extra into pension for £" + Math.round(res.netPensionCost).toLocaleString("en-GB") + " net out-of-pocket cost"
+          : "Your adjusted net income is already at or under £100,000"
+      );
+      setText("out-ani-now", gbp0(res.adjustedNetIncomeNow));
+      setText("out-pa-now", gbp0(res.personalAllowanceNow));
+      setText("out-sacrifice-needed", gbp0(res.sacrificeNeeded));
+      setText("out-tax-ni-saved", gbp(res.taxAndNiSaved));
+      setText("out-net-cost", gbp(res.netPensionCost));
+      setText("out-effective-relief", pct(res.effectiveReliefPct));
+      setText("out-childcare-saved", gbp0(res.childcareSaved));
+      setText("out-takehome-now", gbp(res.netTakeHomeNow));
+
+      var banner = document.getElementById("out-trap-status");
+      if (banner) {
+        if (res.sacrificeNeeded > 0) {
+          banner.className = "status-banner is-warn";
+          banner.textContent =
+            "Crossing £100,000 drops your Personal Allowance to " +
+            gbp0(res.personalAllowanceNow) +
+            ". Putting " +
+            gbp0(res.sacrificeNeeded) +
+            " into salary sacrifice recovers £" +
+            Math.round(res.taxAndNiSaved).toLocaleString("en-GB") +
+            " in tax and National Insurance.";
+        } else {
+          banner.className = "status-banner is-good";
+          banner.textContent =
+            "Adjusted net income is " +
+            gbp0(res.adjustedNetIncomeNow) +
+            ", keeping your full £12,570 Personal Allowance and Tax-Free Childcare eligibility.";
+        }
+      }
+
+      renderStackedBar("out-bar", [
+        { label: "Tax & NI saved", value: res.taxAndNiSaved, color: "#14533C" },
+        { label: "Childcare protected", value: res.childcareSaved, color: "#059669" },
+        { label: "Net out-of-pocket pension cost", value: res.netPensionCost, color: "#64748B" }
+      ]);
+      if (pushUrl) syncQueryParams(form);
+    }
+    readQueryParams(form);
+    bindPresets(form, render);
+    form.addEventListener("input", function () { render(true); });
+    form.addEventListener("change", function () { render(true); });
+    render(false);
+  }
+
+  function initLandlord(form, rates) {
+    function render(pushUrl) {
+      var res = window.UKTaxEngine.calcLandlordSection24(
+        {
+          otherIncome: form.otherIncome.value,
+          rentalIncome: form.rentalIncome.value,
+          allowableExpenses: form.allowableExpenses.value,
+          mortgageInterest: form.mortgageInterest.value
+        },
+        rates
+      );
+      setText("out-spv-net", gbp(res.spvNetCashRetained));
+      setText(
+        "out-spv-sub",
+        "After 19% to 25% Corporation Tax vs " + gbp(res.personal2027NetCash) + " personal post-April 2027"
+      );
+      setText("out-taxable-profit", gbp(res.taxablePropertyProfit));
+      setText("out-pretax-cash", gbp(res.preTaxCashflow));
+      setText("out-tax-2026", gbp(res.personal2026Tax));
+      setText("out-net-2026", gbp(res.personal2026NetCash));
+      setText("out-tax-2027", gbp(res.personal2027Tax));
+      setText("out-net-2027", gbp(res.personal2027NetCash));
+      setText("out-extra-2027", "+" + gbp(Math.max(0, res.apr2027ExtraTax)) + " extra tax");
+      setText("out-spv-ct", gbp(res.spvCorpTax));
+      setText("out-icr", res.icrPct !== null ? pct(res.icrPct) : "No mortgage");
+
+      var banner = document.getElementById("out-landlord-banner");
+      if (banner) {
+        if (res.personal2027NetCash < 0) {
+          banner.className = "status-banner is-warn";
+          banner.textContent =
+            "Warning: Under April 2027 property tax rates (24%, 44% and 49%), this property leaves negative cashflow after tax (" +
+            gbp(res.personal2027NetCash) +
+            " a year) in a personal name.";
+        } else if (res.spvAdvantageVs2027 > 500) {
+          banner.className = "status-banner is-good";
+          banner.textContent =
+            "A Limited Company SPV saves " +
+            gbp0(res.spvAdvantageVs2027) +
+            " a year compared with holding in your personal name from April 2027 (note: check mortgage lender ICR and incorporation SDLT before moving existing homes).";
+        } else {
+          banner.className = "status-banner is-neutral";
+          banner.textContent =
+            "Personal April 2027 extra tax hit is " +
+            gbp(res.apr2027ExtraTax) +
+            " a year. Interest coverage ratio is " +
+            (res.icrPct !== null ? pct(res.icrPct) : "unencumbered") +
+            ".";
+        }
+      }
+
+      renderStackedBar("out-bar", [
+        { label: "Personal Net (Apr 2027)", value: Math.max(0, res.personal2027NetCash), color: "#D97706" },
+        { label: "SPV Retained Net", value: Math.max(0, res.spvNetCashRetained), color: "#14533C" },
+        { label: "Apr 2027 Personal Tax", value: res.personal2027Tax, color: "#2563EB" }
+      ]);
+      if (pushUrl) syncQueryParams(form);
+    }
+    readQueryParams(form);
+    bindPresets(form, render);
+    form.addEventListener("input", function () { render(true); });
+    form.addEventListener("change", function () { render(true); });
+    render(false);
+  }
+
+  function initSideHustle(form, rates) {
+    function render(pushUrl) {
+      var res = window.UKTaxEngine.calcSideHustle(
+        {
+          payeSalary: form.payeSalary.value,
+          sideRevenue: form.sideRevenue.value,
+          actualExpenses: form.actualExpenses.value,
+          plan: form.plan.value,
+          hasPostgrad: form.hasPostgrad.checked
+        },
+        rates
+      );
+      setText("out-monthly-pot", gbp(res.monthlyTaxPot));
+      setText("out-annual-bill", "Total extra Self-Assessment bill: " + gbp(res.totalExtraSaBill) + " a year");
+      setText("out-allowance-method", res.recommendedMethod);
+      setText("out-taxable-profit", gbp(res.taxableSideProfit));
+      setText("out-extra-tax", gbp(res.extraIncomeTax));
+      setText("out-class4-ni", gbp(res.class4NI));
+      setText("out-extra-sl", gbp(res.extraStudentLoan));
+      setText("out-net-kept", gbp(res.netKeptAfterTax));
+      setText("out-jan-bill", res.paymentsOnAccountTriggered ? gbp(res.firstJanPaymentWithPoA) + " (includes first 50% PoA)" : gbp(res.totalExtraSaBill) + " (No PoA due)");
+
+      var banner = document.getElementById("out-sh-banner");
+      if (banner) {
+        if (!res.registrationRequired) {
+          banner.className = "status-banner is-good";
+          banner.textContent =
+            "Side revenue is at or under £1,000, so the HMRC Trading Allowance covers it in full with no extra tax due.";
+        } else if (res.paymentsOnAccountTriggered) {
+          banner.className = "status-banner is-warn";
+          banner.textContent =
+            "Self-Assessment bill exceeds £1,000, triggering Payments on Account in January and July unless 80% or more is already collected through PAYE.";
+        } else {
+          banner.className = "status-banner is-neutral";
+          banner.textContent =
+            "Self-Assessment registration is required (side sales over £1,000), and " +
+            res.recommendedMethod +
+            " lowers your taxable side profit.";
+        }
+      }
+
+      renderStackedBar("out-bar", [
+        { label: "Side Cash Kept", value: Math.max(0, res.netKeptAfterTax), color: "#14533C" },
+        { label: "Extra Income Tax", value: res.extraIncomeTax, color: "#2563EB" },
+        { label: "Class 4 NI", value: res.class4NI, color: "#D97706" },
+        { label: "Extra Student Loan", value: res.extraStudentLoan, color: "#64748B" }
+      ]);
+      if (pushUrl) syncQueryParams(form);
+    }
+    readQueryParams(form);
+    bindPresets(form, render);
+    form.addEventListener("input", function () { render(true); });
+    form.addEventListener("change", function () { render(true); });
+    render(false);
+  }
+
+  function initLtdDirector(form, rates) {
+    function render(pushUrl) {
+      var rawDiv = form.dividendsDrawn && form.dividendsDrawn.value !== "" ? form.dividendsDrawn.value : undefined;
+      var res = window.UKTaxEngine.calcLtdDirector(
+        {
+          companyProfit: form.companyProfit.value,
+          directorSalary: form.directorSalary.value,
+          soleDirector: form.soleDirector.checked,
+          dividendsDrawn: rawDiv,
+          unpaidDla: form.unpaidDla.value
+        },
+        rates
+      );
+      setText("out-net-director", gbp(res.netDirectorTakeHome));
+      setText(
+        "out-director-sub",
+        "Effective combined company and personal tax rate: " + pct(res.effectiveTotalTaxPct)
+      );
+      setText("out-employer-ni", gbp(res.employerNI));
+      setText("out-corp-tax", gbp(res.corporationTax));
+      setText("out-max-div", gbp(res.maxDistributable));
+      setText("out-div-drawn", gbp(res.dividendsDrawn));
+      setText("out-retained", gbp(res.retainedInCompany));
+      setText("out-div-tax", gbp(res.dividendTax));
+      setText("out-emp-ni", gbp(res.employeeNI + res.salaryIncomeTax));
+      setText("out-s455", gbp(res.s455Exposure));
+
+      var banner = document.getElementById("out-ltd-banner");
+      if (banner) {
+        if (res.unpaidDla > 0) {
+          banner.className = "status-banner is-warn";
+          banner.textContent =
+            "An unpaid Director's Loan Account of " +
+            gbp0(res.unpaidDla) +
+            " triggers " +
+            gbp(res.s455Exposure) +
+            " temporary Section 455 Corporation Tax (35.75%) if left unpaid 9 months and 1 day after year end.";
+        } else if (res.in100kTrap) {
+          banner.className = "status-banner is-warn";
+          banner.textContent =
+            "Salary plus dividends pushes total personal income above £100,000, eroding your Personal Allowance.";
+        } else {
+          banner.className = "status-banner is-good";
+          banner.textContent =
+            "Zero Section 455 loan exposure. Leave unused post-tax profit (" +
+            gbp0(res.retainedInCompany) +
+            ") in the company or contribute via employer pension to shelter higher-rate dividend tax.";
+        }
+      }
+
+      renderStackedBar("out-bar", [
+        { label: "Director Take-Home", value: res.netDirectorTakeHome, color: "#14533C" },
+        { label: "Corporation Tax", value: res.corporationTax, color: "#2563EB" },
+        { label: "Dividend & Salary Tax/NI", value: res.dividendTax + res.employeeNI + res.salaryIncomeTax + res.employerNI, color: "#D97706" },
+        { label: "Retained in Co.", value: res.retainedInCompany, color: "#059669" }
+      ]);
+      if (pushUrl) syncQueryParams(form);
+    }
+    readQueryParams(form);
+    bindPresets(form, render);
+    form.addEventListener("input", function () { render(true); });
+    form.addEventListener("change", function () { render(true); });
+    render(false);
+  }
+
+  function initFtbSdlt(form, rates) {
+    function render(pushUrl) {
+      var res = window.UKTaxEngine.calcFtbSdltLisa(
+        {
+          propertyPrice: form.propertyPrice.value,
+          isFirstTimeBuyer: form.isFirstTimeBuyer.checked,
+          depositSaved: form.depositSaved.value,
+          lisaBalance: form.lisaBalance.value,
+          legalFees: form.legalFees.value
+        },
+        rates
+      );
+      setText("out-total-cash", gbp0(res.totalCashNeeded));
+      setText(
+        "out-cash-sub",
+        "Deposit " + gbp0(res.depositSaved) + " plus Stamp Duty " + gbp0(res.actualSdlt) + " plus " + gbp0(res.legalFees) + " fees"
+      );
+      setText("out-actual-sdlt", gbp(res.actualSdlt));
+      setText("out-standard-sdlt", gbp(res.standardSdlt));
+      setText("out-sdlt-saved", gbp(res.sdltSaved));
+      setText("out-mortgage-req", gbp0(res.mortgageRequired));
+      setText("out-lisa-charge", gbp(res.lisaWithdrawalCharge));
+      setText("out-lisa-usable", gbp(res.usableLisaCash));
+
+      var banner = document.getElementById("out-ftb-banner");
+      if (banner) {
+        if (res.cliffLostFtbRelief || !res.lisaEligible) {
+          var parts = [];
+          if (res.cliffLostFtbRelief) {
+            parts.push("Property price exceeds £500,000, so First-Time Buyer Stamp Duty relief is lost completely.");
+          }
+          if (!res.lisaEligible && res.lisaBalance > 0) {
+            parts.push("Exceeding £450,000 triggers a 20% Lifetime ISA withdrawal charge of " + gbp0(res.lisaWithdrawalCharge) + ".");
+          }
+          banner.className = "status-banner is-warn";
+          banner.textContent = parts.join(" ");
+        } else if (res.sdltSaved > 0) {
+          banner.className = "status-banner is-good";
+          banner.textContent =
+            "Eligible for both First-Time Buyer Stamp Duty relief (saving " +
+            gbp0(res.sdltSaved) +
+            ") and penalty-free Lifetime ISA use up to £450,000.";
+        } else {
+          banner.className = "status-banner is-neutral";
+          banner.textContent = "Zero Stamp Duty applies up to £300,000 for first-time buyers.";
+        }
+      }
+
+      renderStackedBar("out-bar", [
+        { label: "Deposit", value: res.depositSaved, color: "#14533C" },
+        { label: "Stamp Duty", value: res.actualSdlt, color: "#D97706" },
+        { label: "Legal & Survey Fees", value: res.legalFees, color: "#64748B" }
+      ]);
+      if (pushUrl) syncQueryParams(form);
+    }
+    readQueryParams(form);
+    bindPresets(form, render);
+    form.addEventListener("input", function () { render(true); });
+    form.addEventListener("change", function () { render(true); });
+    render(false);
+  }
+
+  function initTemplatesFilter() {
+    var filterBtns = document.querySelectorAll(".filter-btn[data-filter]");
+    var cards = document.querySelectorAll(".template-item[data-group]");
+    if (!filterBtns.length || !cards.length) return;
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = btn.getAttribute("data-filter");
+        filterBtns.forEach(function (b) { b.classList.remove("is-active"); });
+        btn.classList.add("is-active");
+        cards.forEach(function (card) {
+          var group = card.getAttribute("data-group");
+          card.style.display = target === "all" || target === group ? "" : "none";
+        });
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    initTemplatesFilter();
+    var form = document.querySelector("form[data-calculator]");
+    if (!form || !window.UKTaxEngine || !window.UK_TAX_RATES_2026_27) return;
+    var kind = form.getAttribute("data-calculator");
+    var rates = window.UK_TAX_RATES_2026_27;
+
+    if (kind === "take-home") initTakeHome(form, rates);
+    else if (kind === "trap-100k") init100kTrap(form, rates);
+    else if (kind === "landlord") initLandlord(form, rates);
+    else if (kind === "side-hustle") initSideHustle(form, rates);
+    else if (kind === "ltd-director") initLtdDirector(form, rates);
+    else if (kind === "ftb-sdlt") initFtbSdlt(form, rates);
+  });
+})();

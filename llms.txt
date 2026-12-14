@@ -1,0 +1,27 @@
+# UK Finance Templates & Calculators
+
+> Interactive UK 2026/27 and April 2027 tax calculators (England, Wales and Northern Ireland) plus no-macro Excel and Google Sheets workbooks.
+
+## Free Web Calculators
+- Home & Quick Take-Home Checker: https://ukfinancetemplates.github.io/
+- UK 2026/27 Take-Home Pay Calculator: https://ukfinancetemplates.github.io/uk-take-home-pay-calculator-2026-27/
+- UK £100k Tax Trap Calculator: https://ukfinancetemplates.github.io/uk-100k-tax-trap-calculator-2026-27/
+- UK Landlord Section 24 & April 2027 Calculator: https://ukfinancetemplates.github.io/uk-landlord-section-24-calculator-2026-27/
+- UK Side Hustle & PAYE Tax Calculator: https://ukfinancetemplates.github.io/uk-side-hustle-paye-tax-calculator-2026-27/
+- UK Ltd Director Salary & Dividend Calculator: https://ukfinancetemplates.github.io/uk-ltd-director-dividend-calculator-2026-27/
+- UK First-Time Buyer Stamp Duty & LISA Calculator: https://ukfinancetemplates.github.io/uk-first-time-buyer-sdlt-lisa-calculator-2026-27/
+
+## Spreadsheet Library
+- Full Template Directory: https://ukfinancetemplates.github.io/templates/
+- Free UK 2026/27 Tax, Take-Home Pay & £100k Trap Quick Checker (Excel & Google Sheets) (Free (£0)): https://ukfinancetemplates1.gumroad.com/l/uk-free-tax-take-home-checker-2026-27
+- UK Net Worth, ISA Allowance & Mortgage Overpayment Planner (2026/27) (£9.99): https://ukfinancetemplates1.gumroad.com/l/uk-net-worth-isa-mortgage-2026-27
+- UK Side Hustle & Second Income PAYE Tax Splitter (2026/27) (£9.99): https://ukfinancetemplates1.gumroad.com/l/uk-side-hustle-paye-tax-splitter-2026-27
+- UK Sole Trader & Self-Assessment Tax Tracker 2026/27 (Excel & Google Sheets) (£9.99): https://ukfinancetemplates1.gumroad.com/l/uk-sole-trader-tax-2026-27
+- UK Landlord Buy-to-Let & Section 24 Tax Dashboard (2026/27 & April 2027) (£11.99): https://ukfinancetemplates1.gumroad.com/l/uk-landlord-section24-2026-27
+- UK £100k Tax Trap, Pension Sacrifice & Childcare Cliff Planner (2026/27 to 2028/29) (£12.99): https://ukfinancetemplates1.gumroad.com/l/uk-100k-tax-trap-childcare-pension-2026-27
+- UK Ltd Company Director Salary, Dividend & s455 Tax Planner (2026/27 & 2027/28) (£14.99): https://ukfinancetemplates1.gumroad.com/l/uk-ltd-director-dividend-s455-2026-27
+- UK Personal, Landlord & Sole Trader 3-Pack Spreadsheet Bundle (2026/27) (£24.99): https://ukfinancetemplates1.gumroad.com/l/uk-finance-3-pack-bundle-2026-27
+- Custom UK Spreadsheet Setup & Tailoring (48-Hour Turnaround) (£35): https://ukfinancetemplates1.gumroad.com/l/uk-spreadsheet-customisation-48h
+- UK Adviser White-Label Client Calculator Bundle (2026/27 & April 2027) - Practice Licence (£79): https://ukfinancetemplates1.gumroad.com/l/uk-adviser-whitelabel-calculator-bundle-2026-27
+
+Support email: ukfinancetemplates@proton.me
