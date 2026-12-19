@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="gJJfe2_ddZ6gf6TzoQlw6ahhRYuvjq9xtTOu3ZIFjWY">
+  <title>UK Pension IHT Calculator (April 2027 Finance Act 2026 Rules)</title>
+  <meta name="description" content="Model the April 2027 inclusion of unused pensions in 40% IHT estates, RNRB tapering above £2m, and the 64%–67% beneficiary tax trap.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ukfinancetemplates.github.io/pension-iht-2027/">
+  <link rel="alternate" type="application/rss+xml" title="UK Finance Templates Releases" href="https://ukfinancetemplates.github.io/feed.xml">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="UK Pension IHT Calculator (April 2027 Finance Act 2026 Rules)">
+  <meta property="og:description" content="Model the April 2027 inclusion of unused pensions in 40% IHT estates, RNRB tapering above £2m, and the 64%–67% beneficiary tax trap.">
+  <meta property="og:url" content="https://ukfinancetemplates.github.io/pension-iht-2027/">
+  <meta property="og:image" content="https://ukfinancetemplates.github.io/assets/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="UK Pension IHT Calculator (April 2027 Finance Act 2026 Rules)">
+  <meta name="twitter:description" content="Model the April 2027 inclusion of unused pensions in 40% IHT estates, RNRB tapering above £2m, and the 64%–67% beneficiary tax trap.">
+  <meta name="twitter:image" content="https://ukfinancetemplates.github.io/assets/og-card.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "UK April 2027 Pension IHT Calculator", "url": "https://ukfinancetemplates.github.io/pension-iht-2027/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "description": "Model the April 2027 inclusion of unused pensions in 40% IHT estates, RNRB tapering above £2m, and the 64%–67% beneficiary tax trap."}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do the April 2027 Finance Act 2026 pension IHT rules work?", "acceptedAnswer": {"@type": "Answer", "text": "From 6 April 2027, most unused defined contribution pension pots form part of your taxable estate for 40% Inheritance Tax, removing the previous exemption used for estate planning."}}, {"@type": "Question", "name": "How does the 64% to 67% beneficiary double-tax trap happen?", "acceptedAnswer": {"@type": "Answer", "text": "If death occurs at age 75 or later, the pension first suffers 40% Inheritance Tax inside the estate above available nil-rate bands, and beneficiaries then pay Income Tax on withdrawals from the remaining 60% (giving 64% at higher rate 40%, or 67% at additional rate 45%)."}}, {"@type": "Question", "name": "Why can Residence Nil-Rate Band tapering push the effective rate even higher?", "acceptedAnswer": {"@type": "Answer", "text": "Including a pension pot can push total estate value over the £2,000,000 Residence Nil-Rate Band taper threshold, reducing the £175,000 allowance by £1 for every £2 above £2,000,000."}}]}</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../">
+      <span class="brand-mark" aria-hidden="true">£</span>
+      <span class="brand-name">UK Finance Templates</span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="../">Calculators</a>
+      <a href="../uk-100k-tax-trap-calculator-2026-27/">£100k Trap</a>
+      <a href="../pension-iht-2027/" aria-current="page">Pension IHT</a>
+      <a href="../uk-landlord-section-24-calculator-2026-27/">Landlord</a>
+      <a href="../uk-ltd-director-dividend-calculator-2026-27/">Ltd Director</a>
+      <a href="../student-loan-overpay/">Student Loan</a>
+      <a href="../uk-side-hustle-paye-tax-calculator-2026-27/">Side Hustle</a>
+      <a href="../for-advisers/">For Advisers</a>
+      <a href="../templates/" class="nav-cta">All Templates</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">All Calculators</a> <span>/</span> <span>UK April 2027 Pension IHT Calculator</span></nav>
+    <span class="eyebrow">Finance Act 2026 &amp; RNRB Taper</span>
+    <h1>UK Pension Inheritance Tax Calculator (April 2027 Rules)</h1>
+    <p class="lead">Compare pre-April 2027 and post-April 2027 estate bills when unused pension pots enter Inheritance Tax alongside Residence Nil-Rate Band tapering.</p>
+    <div class="meta-strip">
+      <span>Rates: <strong>2026/27 &amp; April 2027</strong></span>
+      <span>Region: <strong>England, Wales &amp; NI</strong></span>
+      <span>Updated: <strong>2026-12-14</strong></span>
+    </div>
+  </div>
+</section><section class="section">
+  <div class="container calc-workspace">
+    <div class="card">
+      <h2 class="panel-heading">Your Estate &amp; Unused Pension Pot</h2>
+      <p class="panel-sub">Compare pre-April 2027 vs Finance Act 2026 April 2027 rules where unused pensions enter your taxable Inheritance Tax estate.</p>
+      <div class="preset-row">
+        <button type="button" class="preset-btn is-active" data-preset='{"nonPensionEstate":1600000,"pensionPot":600000,"beneficiaryTaxRatePct":40,"leaveToDirectDescendants":true,"useCoupleAllowance":false,"deathAge75Plus":true}'>£1.6m + £600k Pension</button>
+        <button type="button" class="preset-btn" data-preset='{"nonPensionEstate":850000,"pensionPot":350000,"beneficiaryTaxRatePct":40,"leaveToDirectDescendants":true,"useCoupleAllowance":false,"deathAge75Plus":true}'>£850k + £350k Pot</button>
+        <button type="button" class="preset-btn" data-preset='{"nonPensionEstate":1700000,"pensionPot":500000,"beneficiaryTaxRatePct":45,"leaveToDirectDescendants":true,"useCoupleAllowance":true,"deathAge75Plus":true}'>Couple Allowance + 45%</button>
+      </div>
+      <form data-calculator="pension-iht" class="form-grid" onsubmit="return false;">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="nonPensionEstate">Non-Pension Estate (Home, ISAs, Savings)</label>
+            <div class="input-wrap has-prefix"><span class="input-prefix">£</span><input id="nonPensionEstate" name="nonPensionEstate" type="number" min="0" step="25000" value="1600000"></div>
+          </div>
+          <div class="field">
+            <label for="pensionPot">Unused Pension Pot at Death</label>
+            <div class="input-wrap has-prefix"><span class="input-prefix">£</span><input id="pensionPot" name="pensionPot" type="number" min="0" step="10000" value="600000"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="beneficiaryTaxRatePct">Beneficiary Marginal Income Tax Rate (If Age 75+)</label>
+          <select id="beneficiaryTaxRatePct" name="beneficiaryTaxRatePct">
+            <option value="20">20% Basic Rate (52% combined)</option>
+            <option value="40" selected>40% Higher Rate (64% combined)</option>
+            <option value="45">45% Additional Rate (67% combined)</option>
+          </select>
+        </div>
+        <div class="field checkbox-field">
+          <input id="leaveToDirectDescendants" name="leaveToDirectDescendants" type="checkbox" checked>
+          <label for="leaveToDirectDescendants">Home passes to direct descendants (qualifies for £175,000 Residence Nil-Rate Band)</label>
+        </div>
+        <div class="field checkbox-field">
+          <input id="useCoupleAllowance" name="useCoupleAllowance" type="checkbox">
+          <label for="useCoupleAllowance">Include transferred spouse Nil-Rate Bands (2 x £325k NRB + £175k RNRB)</label>
+        </div>
+        <div class="field checkbox-field">
+          <input id="deathAge75Plus" name="deathAge75Plus" type="checkbox" checked>
+          <label for="deathAge75Plus">Death occurs at age 75 or older (beneficiary Income Tax applies)</label>
+        </div>
+      </form>
+    </div>
+    <div class="card results-panel" aria-live="polite">
+      <div class="kpi-hero">
+        <div class="kpi-hero-label">Extra 40% IHT Added From April 2027</div>
+        <div class="kpi-hero-value" id="out-extra-iht">£280,000</div>
+        <div class="kpi-hero-sub" id="out-iht-sub">Total estate £2,200,000 | Combined pension tax rate 68.0%</div>
+      </div>
+      <div id="out-iht-banner" class="status-banner is-warn">Double-tax trap active: April 2027 IHT plus beneficiary Income Tax removes 68.0% of the unused pension pot.</div>
+      <div id="out-bar" class="bar-wrap"></div>
+      <div class="metrics-list">
+        <div class="metric-row"><span class="metric-label">Pre-April 2027 IHT bill (pension excluded)</span><span class="metric-val" id="out-pre-iht">£440,000</span></div>
+        <div class="metric-row"><span class="metric-label">Post-April 2027 IHT bill (pension included)</span><span class="metric-val is-warn" id="out-post-iht">£720,000</span></div>
+        <div class="metric-row"><span class="metric-label">Residence Nil-Rate Band lost to £2m taper</span><span class="metric-val is-warn" id="out-rnrb-lost">£100,000</span></div>
+        <div class="metric-row"><span class="metric-label">Beneficiary Income Tax on remaining pot</span><span class="metric-val" id="out-ben-tax">£128,000</span></div>
+        <div class="metric-row"><span class="metric-label">Combined effective tax on pension pot</span><span class="metric-val is-warn" id="out-combined-rate">68.0%</span></div>
+        <div class="metric-row"><span class="metric-label">Net family legacy after all tax</span><span class="metric-val is-gain" id="out-net-legacy">£1,352,000</span></div>
+      </div>
+      <div class="template-cta">
+  <div class="template-cta-tag">Model Drawdown vs ISA Order</div>
+  <h3>Want to model your full 2026/27 plan offline, with zero macros or cloud lock-in?</h3>
+  <p>Your calculation shows the headline impact—our HMRC-verified Excel &amp; Google Sheets workbooks let you stress-test every scenario in minutes.</p>
+  <p style="color:#92400E;background:#FEF3C7;padding:10px 12px;border-radius:6px;">Note: Our dedicated UK Retirement Drawdown &amp; April 2027 Pension IHT Planner (Excel &amp; Google Sheets) workbook (£14.99) is currently queued at Rank #2 in our automated 6-hour release schedule. Until it goes live, you can start with UK £100k Tax Trap, Pension Sacrifice &amp; Childcare Cliff Planner (2026/27 to 2028/29) below.</p>
+  <div class="btn-row">
+    <a class="btn btn-primary" href="https://ukfinancetemplates1.gumroad.com/l/uk-finance-3-pack-bundle-2026-27?utm_source=seo_hub&amp;utm_medium=calc_pension_iht_2027&amp;utm_campaign=bundle_2499" target="_blank" rel="noopener">Get the UK Finance 3-Pack Bundle (£24.99)</a>
+    <a class="btn btn-secondary" href="https://ukfinancetemplates1.gumroad.com/l/uk-100k-tax-trap-childcare-pension-2026-27?utm_source=seo_hub&amp;utm_medium=calc_pension_iht_2027&amp;utm_campaign=single_sku" target="_blank" rel="noopener">Or grab the single UK £100k Tax Trap, Pension Sacrifice &amp; Childcare Cliff Planner (2026/27 to 2028/29) workbook (£12.99)</a>
+  </div>
+</div>
+    </div>
+  </div>
+</section><section class="section section-muted">
+  <div class="container">
+    <h2>April 2027 Pension IHT Impact &amp; RNRB Taper Above £2m (Single Estate)</h2>
+    <p class="lead">Once total assets including unused pensions exceed £2,000,000, Residence Nil-Rate Band tapers away by £1 for every £2 over £2m.</p>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>Non-Pension Estate</th><th>Pension Pot</th><th class="num">Pre-2027 IHT</th><th class="num">Post-2027 IHT</th><th class="num">Extra IHT</th><th class="num">Combined Pension Rate (40% Ben.)</th></tr></thead>
+        <tbody><tr><td>£500,000</td><td>£250,000</td><td class="num">£0</td><td class="num">£100,000</td><td class="num">£100,000</td><td class="num">64.0%</td></tr><tr><td>£1,000,000</td><td>£400,000</td><td class="num">£200,000</td><td class="num">£360,000</td><td class="num">£160,000</td><td class="num">64.0%</td></tr><tr><td>£1,600,000</td><td>£600,000</td><td class="num">£440,000</td><td class="num">£720,000</td><td class="num">£280,000</td><td class="num">68.0%</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section><div class="container">
+  <div class="share-strip">
+    <span><strong>Share this free calculator:</strong> zero sign-up, runs locally in browser.</span>
+    <div class="share-actions">
+      <button type="button" class="btn btn-secondary btn-sm" data-copy-utm="https://ukfinancetemplates.github.io/pension-iht-2027/?utm_source=stream2_forum&amp;utm_medium=social&amp;utm_campaign=pension_iht_2027">Copy Share Link</button>
+      <a class="btn btn-secondary btn-sm" href="https://twitter.com/intent/tweet?text=UK%20Pension%20Inheritance%20Tax%20Calculator%20%28April%202027%20Rules%29&amp;url=https%3A//ukfinancetemplates.github.io/pension-iht-2027/%3Futm_source%3Dstream2_forum%26utm_medium%3Dsocial%26utm_campaign%3Dpension_iht_2027" target="_blank" rel="noopener">Share on X</a>
+      <a class="btn btn-secondary btn-sm" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//ukfinancetemplates.github.io/pension-iht-2027/%3Futm_source%3Dstream2_forum%26utm_medium%3Dsocial%26utm_campaign%3Dpension_iht_2027" target="_blank" rel="noopener">Share on LinkedIn</a>
+    </div>
+  </div>
+</div><section class="section" style="padding-top:18px;padding-bottom:18px;">
+  <div class="container">
+    <div class="b2b-adviser-strip">
+      <div class="b2b-adviser-inner">
+        <div style="max-width:66ch;">
+          <div class="template-cta-tag">For UK Financial Advisers, Accountants &amp; Brokers</div>
+          <p style="margin:4px 0 0;color:#43505C;font-size:0.94rem;">Advising UK clients on 2026/27 tax planning? Rebrand our client-ready Excel &amp; Google Sheets pack with your firm's logo (commercial licence included).</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-primary btn-sm" href="https://ukfinancetemplates1.gumroad.com/l/uk-adviser-whitelabel-calculator-bundle-2026-27?utm_source=seo_hub&amp;utm_medium=calc_pension_iht_2027&amp;utm_campaign=b2b_79" target="_blank" rel="noopener">White-Label Adviser Bundle (£79/yr)</a>
+          <a class="btn btn-secondary btn-sm" href="../for-advisers/">Practice Details</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section><section class="section">
+  <div class="container">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-list">
+<details class="faq-item">
+  <summary>How do the April 2027 Finance Act 2026 pension IHT rules work?</summary>
+  <p>From 6 April 2027, most unused defined contribution pension pots form part of your taxable estate for 40% Inheritance Tax, removing the previous exemption used for estate planning.</p>
+</details>
+<details class="faq-item">
+  <summary>How does the 64% to 67% beneficiary double-tax trap happen?</summary>
+  <p>If death occurs at age 75 or later, the pension first suffers 40% Inheritance Tax inside the estate above available nil-rate bands, and beneficiaries then pay Income Tax on withdrawals from the remaining 60% (giving 64% at higher rate 40%, or 67% at additional rate 45%).</p>
+</details>
+<details class="faq-item">
+  <summary>Why can Residence Nil-Rate Band tapering push the effective rate even higher?</summary>
+  <p>Including a pension pot can push total estate value over the £2,000,000 Residence Nil-Rate Band taper threshold, reducing the £175,000 allowance by £1 for every £2 above £2,000,000.</p>
+</details>
+    </div>
+  </div>
+</section><section class="lead-magnet-bar" aria-label="Free UK tax spreadsheet">
+  <div class="container lead-magnet-inner">
+    <p style="margin:0;color:#172026;font-size:0.95rem;"><strong>Not ready for the full bundle?</strong> Download our free 2026/27 UK Take-Home &amp; Tax Quick-Check (.xlsx, zero macros, privacy-first).</p>
+    <a class="btn btn-primary btn-sm" href="https://ukfinancetemplates1.gumroad.com/l/uk-free-tax-take-home-checker-2026-27?utm_source=seo_hub&amp;utm_medium=calc_pension_iht_2027&amp;utm_campaign=lead_magnet" target="_blank" rel="noopener">Download Free (£0)</a>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <strong>UK Finance Templates</strong>
+      <p>Plain-English 2026/27 and April 2027 UK tax calculators backed by zero-macro Excel, LibreOffice and Google Sheets workbooks.</p>
+      <p>Rates last checked: <strong>2026-12-14</strong>. Support email: <a href="mailto:ukfinancetemplates@proton.me">ukfinancetemplates@proton.me</a>.</p>
+    </div>
+    <div>
+      <strong>Free Calculators</strong>
+      <ul class="footer-links">
+        <li><a href="../uk-take-home-pay-calculator-2026-27/">UK Take-Home Pay (2026/27)</a></li>
+        <li><a href="../uk-100k-tax-trap-calculator-2026-27/">£100k Tax Trap &amp; Childcare</a></li>
+        <li><a href="../pension-iht-2027/">April 2027 Pension IHT</a></li>
+        <li><a href="../uk-landlord-section-24-calculator-2026-27/">Landlord Section 24 vs SPV</a></li>
+        <li><a href="../uk-side-hustle-paye-tax-calculator-2026-27/">Side Hustle &amp; PAYE Splitter</a></li>
+        <li><a href="../uk-ltd-director-dividend-calculator-2026-27/">Ltd Director Salary vs Dividend</a></li>
+        <li><a href="../student-loan-overpay/">Student Loan Overpayment</a></li>
+        <li><a href="../uk-first-time-buyer-sdlt-lisa-calculator-2026-27/">First-Time Buyer SDLT &amp; LISA</a></li>
+      </ul>
+    </div>
+    <div>
+      <strong>Spreadsheet Library</strong>
+      <ul class="footer-links">
+        <li><a href="../templates/">Browse All Spreadsheets</a></li>
+        <li><a href="../for-advisers/">For UK Advisers (White-Label)</a></li>
+        <li><a href="https://ukfinancetemplates1.gumroad.com/l/uk-free-tax-take-home-checker-2026-27?utm_source=seo_hub&amp;utm_medium=footer_free&amp;utm_campaign=lead_magnet" target="_blank" rel="noopener">Free £0 Quick Checker</a></li>
+        <li><a href="../feed.xml">RSS Release Feed</a></li>
+        <li><a href="../sitemap.xml">XML Sitemap</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container" style="margin-top:22px;padding-top:16px;border-top:1px solid #E2DDD3;">
+    <p style="margin:0 0 6px;">Privacy-first by design: all calculations run locally in your browser with zero advertising cookies and cookieless analytics.</p>
+    <p style="margin:0;">Informational modelling tools built from published GOV.UK 2026/27 and April 2027 England, Wales and Northern Ireland rates. Not regulated financial, mortgage or tax advice.</p>
+  </div>
+</footer>
+  <script src="../assets/tax-rates.js"></script>
+  <script src="../assets/tax-engine.js"></script>
+  <script src="../assets/calculators.js"></script>
+</body>
+</html>

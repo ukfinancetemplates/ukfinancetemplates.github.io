@@ -517,6 +517,138 @@
     render(false);
   }
 
+  function initPensionIht(form, rates) {
+    function render(pushUrl) {
+      var res = window.UKTaxEngine.calcPensionIht2027(
+        {
+          nonPensionEstate: form.nonPensionEstate.value,
+          pensionPot: form.pensionPot.value,
+          leaveToDirectDescendants: form.leaveToDirectDescendants.checked,
+          useCoupleAllowance: form.useCoupleAllowance.checked,
+          deathAge75Plus: form.deathAge75Plus.checked,
+          beneficiaryTaxRatePct: form.beneficiaryTaxRatePct.value
+        },
+        rates
+      );
+      setText("out-extra-iht", gbp0(res.extraIhtFromPension));
+      setText(
+        "out-iht-sub",
+        "Total estate " + gbp0(res.totalEstate) + " | Combined pension tax rate " + pct(res.combinedPensionTaxRatePct)
+      );
+      setText("out-pre-iht", gbp0(res.preApr2027Iht));
+      setText("out-post-iht", gbp0(res.postApr2027Iht));
+      setText("out-rnrb-lost", gbp0(res.rnrbLostFromPension));
+      setText("out-ben-tax", gbp0(res.beneficiaryIncomeTax));
+      setText("out-combined-rate", pct(res.combinedPensionTaxRatePct));
+      setText("out-net-legacy", gbp0(res.netLegacyPostApr2027));
+
+      var banner = document.getElementById("out-iht-banner");
+      if (banner) {
+        if (res.combinedPensionTaxRatePct >= 60) {
+          banner.className = "status-banner is-warn";
+          banner.textContent =
+            "Double-tax trap active: April 2027 IHT plus beneficiary Income Tax removes " +
+            pct(res.combinedPensionTaxRatePct) +
+            " of the unused pension pot.";
+        } else if (res.extraIhtFromPension > 0) {
+          banner.className = "status-banner is-warn";
+          banner.textContent =
+            "Including the pension in your estate adds " +
+            gbp0(res.extraIhtFromPension) +
+            " of 40% Inheritance Tax from April 2027.";
+        } else {
+          banner.className = "status-banner is-good";
+          banner.textContent =
+            "Total estate remains within available Nil-Rate Band allowances (" +
+            gbp0(res.allowancePost) +
+            ").";
+        }
+      }
+
+      renderStackedBar("out-bar", [
+        { label: "Net Legacy Kept", value: res.netLegacyPostApr2027, color: "#14533C" },
+        { label: "Pre-2027 IHT", value: res.preApr2027Iht, color: "#2563EB" },
+        { label: "Extra 2027 Pension IHT", value: res.extraIhtFromPension, color: "#D97706" },
+        { label: "Beneficiary Income Tax", value: res.beneficiaryIncomeTax, color: "#92400E" }
+      ]);
+      if (pushUrl) syncQueryParams(form);
+    }
+    readQueryParams(form);
+    bindPresets(form, render);
+    form.addEventListener("input", function () { render(true); });
+    form.addEventListener("change", function () { render(true); });
+    render(false);
+  }
+
+  function initStudentLoanOverpay(form, rates) {
+    function render(pushUrl) {
+      var res = window.UKTaxEngine.calcStudentLoanOverpay(
+        {
+          plan: form.plan.value,
+          loanBalance: form.loanBalance.value,
+          annualSalary: form.annualSalary.value,
+          salaryGrowthPct: form.salaryGrowthPct.value,
+          interestRatePct: form.interestRatePct.value,
+          yearsRemaining: form.yearsRemaining.value,
+          monthlyOverpayment: form.monthlyOverpayment.value,
+          isaReturnPct: form.isaReturnPct.value
+        },
+        rates
+      );
+      setText(
+        "out-sl-verdict-val",
+        res.netRepaymentSaving >= 0 ? gbp0(res.netRepaymentSaving) + " saved" : gbp0(Math.abs(res.netRepaymentSaving)) + " extra paid"
+      );
+      setText(
+        "out-sl-sub",
+        "Baseline total repaid " + gbp0(res.baselineTotalRepaid) + " vs overpaying " + gbp0(res.overpayTotalRepaid)
+      );
+      setText("out-base-repaid", gbp0(res.baselineTotalRepaid));
+      setText("out-base-writeoff", res.baselineCleared ? "Cleared in " + res.baselineYearsToClear + " yrs" : gbp0(res.baselineWrittenOff) + " written off");
+      setText("out-over-repaid", gbp0(res.overpayTotalRepaid));
+      setText("out-over-writeoff", res.overpayCleared ? "Cleared in " + res.overpayYearsToClear + " yrs" : gbp0(res.overpayWrittenOff) + " written off");
+      setText("out-isa-pot", gbp0(res.isaPotAlternative));
+      setText("out-thresh-freeze", gbp0(res.threshold2026) + " to " + gbp0(res.threshold2027));
+
+      var banner = document.getElementById("out-sl-banner");
+      if (banner) {
+        if (!res.baselineCleared && !res.overpayCleared) {
+          banner.className = "status-banner is-warn";
+          banner.textContent =
+            "Loan is still written off at term end. Overpaying adds " +
+            gbp0(Math.abs(res.netRepaymentSaving)) +
+            " to your payments without clearing the debt.";
+        } else if (res.netRepaymentSaving > 0) {
+          banner.className = "status-banner is-good";
+          banner.textContent =
+            "You clear the loan " +
+            Math.max(0, res.baselineYearsToClear - res.overpayYearsToClear) +
+            " years earlier and cut total repayments by " +
+            gbp0(res.netRepaymentSaving) +
+            ". Compare against " +
+            gbp0(res.isaPotAlternative) +
+            " ISA growth.";
+        } else {
+          banner.className = "status-banner is-neutral";
+          banner.textContent =
+            "Baseline clears the loan, or overpaying costs more than mandatory deductions alone.";
+        }
+      }
+
+      renderStackedBar("out-bar", [
+        { label: "Overpay Total Paid", value: res.overpayTotalRepaid, color: "#14533C" },
+        { label: "Net Saving vs Baseline", value: Math.max(0, res.netRepaymentSaving), color: "#059669" },
+        { label: "Alternative ISA Pot", value: res.isaPotAlternative, color: "#2563EB" }
+      ]);
+      if (pushUrl) syncQueryParams(form);
+    }
+    readQueryParams(form);
+    bindPresets(form, render);
+    form.addEventListener("input", function () { render(true); });
+    form.addEventListener("change", function () { render(true); });
+    render(false);
+  }
+
   function initTemplatesFilter() {
     var filterBtns = document.querySelectorAll(".filter-btn[data-filter]");
     var cards = document.querySelectorAll(".template-item[data-group]");
@@ -534,8 +666,28 @@
     });
   }
 
+  function initShareButtons() {
+    var copyBtns = document.querySelectorAll("[data-copy-utm]");
+    copyBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var url = btn.getAttribute("data-copy-utm");
+        if (!url) return;
+        var orig = btn.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            btn.textContent = "Copied UTM Link";
+            setTimeout(function () { btn.textContent = orig; }, 2000);
+          });
+        } else {
+          btn.textContent = url;
+        }
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initTemplatesFilter();
+    initShareButtons();
     var form = document.querySelector("form[data-calculator]");
     if (!form || !window.UKTaxEngine || !window.UK_TAX_RATES_2026_27) return;
     var kind = form.getAttribute("data-calculator");
@@ -547,5 +699,7 @@
     else if (kind === "side-hustle") initSideHustle(form, rates);
     else if (kind === "ltd-director") initLtdDirector(form, rates);
     else if (kind === "ftb-sdlt") initFtbSdlt(form, rates);
+    else if (kind === "pension-iht") initPensionIht(form, rates);
+    else if (kind === "student-loan") initStudentLoanOverpay(form, rates);
   });
 })();

@@ -823,3 +823,50 @@ details.faq-item p {
     padding: 18px;
   }
 }
+
+/* 3-Layer Funnel CTAs & Share Strip */
+.lead-magnet-bar {
+  background: var(--bg-accent-soft);
+  border-top: 1px solid #C8E0D4;
+  border-bottom: 1px solid #C8E0D4;
+  padding: 16px 0;
+}
+
+.lead-magnet-inner,
+.b2b-adviser-inner,
+.share-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.b2b-adviser-strip {
+  background: var(--bg-card);
+  border: 1px solid var(--border-stone);
+  border-left: 4px solid var(--green-primary);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  margin-top: 20px;
+}
+
+.share-strip {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-stone);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-top: 18px;
+  font-size: 0.9rem;
+}
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-sm {
+  font-size: 0.84rem;
+  padding: 7px 12px;
+}

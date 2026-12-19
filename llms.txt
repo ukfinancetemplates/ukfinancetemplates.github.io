@@ -6,9 +6,11 @@
 - Home & Quick Take-Home Checker: https://ukfinancetemplates.github.io/
 - UK 2026/27 Take-Home Pay Calculator: https://ukfinancetemplates.github.io/uk-take-home-pay-calculator-2026-27/
 - UK £100k Tax Trap Calculator: https://ukfinancetemplates.github.io/uk-100k-tax-trap-calculator-2026-27/
+- UK April 2027 Pension IHT Calculator: https://ukfinancetemplates.github.io/pension-iht-2027/
 - UK Landlord Section 24 & April 2027 Calculator: https://ukfinancetemplates.github.io/uk-landlord-section-24-calculator-2026-27/
 - UK Side Hustle & PAYE Tax Calculator: https://ukfinancetemplates.github.io/uk-side-hustle-paye-tax-calculator-2026-27/
 - UK Ltd Director Salary & Dividend Calculator: https://ukfinancetemplates.github.io/uk-ltd-director-dividend-calculator-2026-27/
+- UK Student Loan Overpayment Calculator: https://ukfinancetemplates.github.io/student-loan-overpay/
 - UK First-Time Buyer Stamp Duty & LISA Calculator: https://ukfinancetemplates.github.io/uk-first-time-buyer-sdlt-lisa-calculator-2026-27/
 
 ## Spreadsheet Library

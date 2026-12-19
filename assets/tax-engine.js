@@ -576,6 +576,140 @@
     };
   }
 
+  function calcPensionIht2027(input, rates) {
+    var ihtCfg = rates.inheritance_tax;
+    var nonPensionEstate = Math.max(0, num(input.nonPensionEstate, 0));
+    var pensionPot = Math.max(0, num(input.pensionPot, 0));
+    var leaveToDirectDescendants = input.leaveToDirectDescendants !== undefined ? Boolean(input.leaveToDirectDescendants) : true;
+    var useCoupleAllowance = Boolean(input.useCoupleAllowance);
+    var deathAge75Plus = input.deathAge75Plus !== undefined ? Boolean(input.deathAge75Plus) : true;
+    var beneficiaryTaxRatePct = Math.max(0, Math.min(45, num(input.beneficiaryTaxRatePct, 40)));
+
+    var multiplier = useCoupleAllowance ? 2 : 1;
+    var baseNrb = ihtCfg.nrb_gbp * multiplier;
+    var maxRnrb = leaveToDirectDescendants ? ihtCfg.rnrb_gbp * multiplier : 0;
+    var taperThresh = ihtCfg.rnrb_taper_threshold_gbp;
+
+    var rnrbPre = Math.max(0, maxRnrb - Math.max(0, nonPensionEstate - taperThresh) / 2);
+    var allowancePre = baseNrb + rnrbPre;
+    var taxablePre = Math.max(0, nonPensionEstate - allowancePre);
+    var preApr2027Iht = taxablePre * ihtCfg.standard_rate;
+
+    var totalEstate = nonPensionEstate + pensionPot;
+    var rnrbPost = Math.max(0, maxRnrb - Math.max(0, totalEstate - taperThresh) / 2);
+    var allowancePost = baseNrb + rnrbPost;
+    var taxablePost = Math.max(0, totalEstate - allowancePost);
+    var postApr2027Iht = taxablePost * ihtCfg.standard_rate;
+
+    var extraIhtFromPension = Math.max(0, postApr2027Iht - preApr2027Iht);
+    var rnrbLostFromPension = Math.max(0, rnrbPre - rnrbPost);
+    var pensionNetOfIht = Math.max(0, pensionPot - extraIhtFromPension);
+    var beneficiaryIncomeTax = deathAge75Plus ? pensionNetOfIht * (beneficiaryTaxRatePct / 100) : 0;
+    var totalTaxOnPension = extraIhtFromPension + beneficiaryIncomeTax;
+    var combinedPensionTaxRatePct = pensionPot > 0 ? (totalTaxOnPension / pensionPot) * 100 : 0;
+    var netLegacyPostApr2027 = Math.max(0, totalEstate - postApr2027Iht - beneficiaryIncomeTax);
+    var netLegacyPreApr2027 = Math.max(0, totalEstate - preApr2027Iht - (deathAge75Plus ? pensionPot * (beneficiaryTaxRatePct / 100) : 0));
+
+    return {
+      nonPensionEstate: round2(nonPensionEstate),
+      pensionPot: round2(pensionPot),
+      totalEstate: round2(totalEstate),
+      rnrbPre: round2(rnrbPre),
+      rnrbPost: round2(rnrbPost),
+      rnrbLostFromPension: round2(rnrbLostFromPension),
+      allowancePre: round2(allowancePre),
+      allowancePost: round2(allowancePost),
+      preApr2027Iht: round2(preApr2027Iht),
+      postApr2027Iht: round2(postApr2027Iht),
+      extraIhtFromPension: round2(extraIhtFromPension),
+      beneficiaryIncomeTax: round2(beneficiaryIncomeTax),
+      totalTaxOnPension: round2(totalTaxOnPension),
+      combinedPensionTaxRatePct: round2(combinedPensionTaxRatePct),
+      netLegacyPreApr2027: round2(netLegacyPreApr2027),
+      netLegacyPostApr2027: round2(netLegacyPostApr2027),
+      estateReductionFromApr2027: round2(Math.max(0, netLegacyPreApr2027 - netLegacyPostApr2027))
+    };
+  }
+
+  function calcStudentLoanOverpay(input, rates) {
+    var balance0 = Math.max(0, num(input.loanBalance, 0));
+    var salary0 = Math.max(0, num(input.annualSalary, 0));
+    var salaryGrowthPct = Math.max(0, Math.min(20, num(input.salaryGrowthPct, 3)));
+    var interestRatePct = Math.max(0, Math.min(20, num(input.interestRatePct, 6.2)));
+    var plan = (input.plan || "plan_2").toLowerCase();
+    var yearsRemaining = Math.max(1, Math.min(45, Math.floor(num(input.yearsRemaining, plan === "plan_5" ? 40 : 30))));
+    var monthlyOverpayment = Math.max(0, num(input.monthlyOverpayment, 0));
+    var isaReturnPct = Math.max(0, Math.min(20, num(input.isaReturnPct, 5)));
+
+    var sl26 = rates.student_loans["2026/27"];
+    var sl27 = rates.student_loans["2027/28"];
+    var isPg = plan === "postgrad";
+    var rate = isPg ? sl26.pg_rate : sl26.ug_rate;
+    var thresh26 = sl26[plan] !== undefined ? sl26[plan] : sl26.plan_2;
+    var thresh27 = sl27[plan] !== undefined ? sl27[plan] : sl27.plan_2;
+
+    function simulate(extraAnnual) {
+      var bal = balance0;
+      var sal = salary0;
+      var totalPaid = 0;
+      var yearsPaid = 0;
+      for (var yr = 1; yr <= yearsRemaining; yr++) {
+        if (bal <= 0.01) break;
+        var thresh = yr === 1 ? thresh26 : thresh27;
+        var interest = bal * (interestRatePct / 100);
+        bal += interest;
+        var mandatory = Math.max(0, sal - thresh) * rate;
+        var payment = Math.min(bal, mandatory + extraAnnual);
+        bal = Math.max(0, bal - payment);
+        totalPaid += payment;
+        yearsPaid = yr;
+        sal = sal * (1 + salaryGrowthPct / 100);
+      }
+      return {
+        totalPaid: round2(totalPaid),
+        writtenOff: round2(bal),
+        cleared: bal <= 0.01,
+        yearsToClear: bal <= 0.01 ? yearsPaid : yearsRemaining
+      };
+    }
+
+    var base = simulate(0);
+    var over = simulate(monthlyOverpayment * 12);
+    var extraPaidOut = Math.max(0, over.totalPaid - base.totalPaid);
+    var netRepaymentSaving = round2(base.totalPaid - over.totalPaid);
+
+    // Compound monthly overpayment in an ISA over the overpay horizon
+    var isaBalance = 0;
+    var monthlyIsaRate = (isaReturnPct / 100) / 12;
+    var months = over.yearsToClear * 12;
+    for (var m = 0; m < months; m++) {
+      isaBalance = (isaBalance + monthlyOverpayment) * (1 + monthlyIsaRate);
+    }
+    var overpayWorthwhile = over.cleared && netRepaymentSaving > 0;
+
+    return {
+      plan: plan,
+      threshold2026: thresh26,
+      threshold2027: thresh27,
+      loanBalance: round2(balance0),
+      annualSalary: round2(salary0),
+      monthlyOverpayment: round2(monthlyOverpayment),
+      yearsRemaining: yearsRemaining,
+      baselineTotalRepaid: base.totalPaid,
+      baselineWrittenOff: base.writtenOff,
+      baselineCleared: base.cleared,
+      baselineYearsToClear: base.yearsToClear,
+      overpayTotalRepaid: over.totalPaid,
+      overpayWrittenOff: over.writtenOff,
+      overpayCleared: over.cleared,
+      overpayYearsToClear: over.yearsToClear,
+      netRepaymentSaving: netRepaymentSaving,
+      extraCashPutIn: round2(extraPaidOut),
+      isaPotAlternative: round2(isaBalance),
+      overpayWorthwhile: overpayWorthwhile
+    };
+  }
+
   return {
     round2: round2,
     calcPersonalAllowance: calcPersonalAllowance,
@@ -589,6 +723,8 @@
     calcLandlordSection24: calcLandlordSection24,
     calcSideHustle: calcSideHustle,
     calcLtdDirector: calcLtdDirector,
-    calcFtbSdltLisa: calcFtbSdltLisa
+    calcFtbSdltLisa: calcFtbSdltLisa,
+    calcPensionIht2027: calcPensionIht2027,
+    calcStudentLoanOverpay: calcStudentLoanOverpay
   };
 });
