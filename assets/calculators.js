@@ -649,6 +649,72 @@
     render(false);
   }
 
+  function initNetWorthIsaMortgage(form, rates) {
+    function render(pushUrl) {
+      var res = window.UKTaxEngine.calcNetWorthIsaMortgage({
+        propertyValue: form.elements.propertyValue.value,
+        mortgageBalance: form.elements.mortgageBalance.value,
+        interestRatePct: form.elements.interestRatePct.value,
+        remainingTermYears: form.elements.remainingTermYears.value,
+        monthlyOverpayment: form.elements.monthlyOverpayment.value,
+        cashIsaBalance: form.elements.cashIsaBalance.value,
+        ssIsaBalance: form.elements.ssIsaBalance.value,
+        isaUsed2026: form.elements.isaUsed2026.value,
+        pensionInvestments: form.elements.pensionInvestments.value,
+        otherDebts: form.elements.otherDebts.value
+      }, rates);
+
+      setText("out-nw-total", gbp0(res.totalNetWorth));
+      setText(
+        "out-nw-sub",
+        "Total assets " + gbp0(res.totalAssets) + " minus liabilities " + gbp0(res.totalLiabilities)
+      );
+      setText("out-home-equity-pct", pct(res.homeEquityPct) + " (" + gbp0(res.homeEquity) + ")");
+      setText("out-isa-remaining", gbp0(res.remainingIsaAllowance) + " left of " + gbp0(res.isaAnnualLimit));
+      setText(
+        "out-mort-saved",
+        gbp0(res.interestSaved) + " saved | " + res.monthsCut + " months cut"
+      );
+      setText("out-base-mort-pay", gbp(res.baseMonthlyPayment) + "/mo (" + res.baselineMonths + " mos)");
+      setText("out-over-mort-pay", gbp(res.newMonthlyPayment) + "/mo (" + res.overpayMonths + " mos)");
+
+      var banner = document.getElementById("out-nw-banner");
+      if (banner) {
+        if (res.interestSaved > 0) {
+          banner.className = "status-banner is-good";
+          banner.textContent =
+            "Overpaying saves " +
+            gbp0(res.interestSaved) +
+            " in mortgage interest and clears your loan " +
+            res.monthsCut +
+            " months earlier, with " +
+            gbp0(res.remainingIsaAllowance) +
+            " of 2026/27 ISA allowance remaining.";
+        } else {
+          banner.className = "status-banner is-neutral";
+          banner.textContent =
+            "Home equity is " +
+            pct(res.homeEquityPct) +
+            " with " +
+            gbp0(res.remainingIsaAllowance) +
+            " of your 2026/27 £20,000 ISA allowance left.";
+        }
+      }
+
+      renderStackedBar("out-bar", [
+        { label: "Home Equity", value: Math.max(0, res.homeEquity), color: "#14533C" },
+        { label: "ISAs & Pensions", value: res.totalIsaBalance + Number(form.elements.pensionInvestments.value || 0), color: "#2563EB" },
+        { label: "Total Debt", value: res.totalLiabilities, color: "#D97706" }
+      ]);
+      if (pushUrl) syncQueryParams(form);
+    }
+    readQueryParams(form);
+    bindPresets(form, render);
+    form.addEventListener("input", function () { render(true); });
+    form.addEventListener("change", function () { render(true); });
+    render(false);
+  }
+
   function initTemplatesFilter() {
     var filterBtns = document.querySelectorAll(".filter-btn[data-filter]");
     var cards = document.querySelectorAll(".template-item[data-group]");
@@ -701,5 +767,6 @@
     else if (kind === "ftb-sdlt") initFtbSdlt(form, rates);
     else if (kind === "pension-iht") initPensionIht(form, rates);
     else if (kind === "student-loan") initStudentLoanOverpay(form, rates);
+    else if (kind === "net-worth-isa-mortgage") initNetWorthIsaMortgage(form, rates);
   });
 })();

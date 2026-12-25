@@ -12,6 +12,7 @@
 - UK Ltd Director Salary & Dividend Calculator: https://ukfinancetemplates.github.io/uk-ltd-director-dividend-calculator-2026-27/
 - UK Student Loan Overpayment Calculator: https://ukfinancetemplates.github.io/student-loan-overpay/
 - UK First-Time Buyer Stamp Duty & LISA Calculator: https://ukfinancetemplates.github.io/uk-first-time-buyer-sdlt-lisa-calculator-2026-27/
+- UK Net Worth, ISA & Mortgage Payoff Calculator: https://ukfinancetemplates.github.io/uk-net-worth-isa-mortgage-calculator/
 
 ## Spreadsheet Library
 - Full Template Directory: https://ukfinancetemplates.github.io/templates/

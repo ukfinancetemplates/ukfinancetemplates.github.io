@@ -710,6 +710,91 @@
     };
   }
 
+  function calcNetWorthIsaMortgage(input, rates) {
+    var propertyValue = Math.max(0, num(input.propertyValue, 0));
+    var mortgageBalance = Math.max(0, num(input.mortgageBalance, 0));
+    var interestRatePct = Math.max(0, Math.min(25, num(input.interestRatePct, 4.5)));
+    var remainingTermYears = Math.max(1, Math.min(45, Math.floor(num(input.remainingTermYears, 22))));
+    var monthlyOverpayment = Math.max(0, num(input.monthlyOverpayment, 0));
+    var cashIsaBalance = Math.max(0, num(input.cashIsaBalance, 0));
+    var ssIsaBalance = Math.max(0, num(input.ssIsaBalance, 0));
+    var isaUsed2026 = Math.max(0, num(input.isaUsed2026, 0));
+    var pensionInvestments = Math.max(0, num(input.pensionInvestments, 0));
+    var otherDebts = Math.max(0, num(input.otherDebts, 0));
+
+    var isaLimit = (rates && rates.pensions_and_isa && rates.pensions_and_isa.isa_allowance_gbp) || 20000;
+    var totalIsaBalance = cashIsaBalance + ssIsaBalance;
+    var totalAssets = propertyValue + totalIsaBalance + pensionInvestments;
+    var totalLiabilities = mortgageBalance + otherDebts;
+    var totalNetWorth = totalAssets - totalLiabilities;
+    var homeEquity = propertyValue - mortgageBalance;
+    var homeEquityPct = propertyValue > 0 ? (homeEquity / propertyValue) * 100 : 0;
+    var remainingIsaAllowance = Math.max(0, isaLimit - isaUsed2026);
+
+    var nMonths = remainingTermYears * 12;
+    var monthlyRate = (interestRatePct / 100) / 12;
+    var baseMonthlyPayment = 0;
+    if (mortgageBalance > 0) {
+      if (monthlyRate === 0) {
+        baseMonthlyPayment = mortgageBalance / nMonths;
+      } else {
+        var pow = Math.pow(1 + monthlyRate, nMonths);
+        baseMonthlyPayment = mortgageBalance * (monthlyRate * pow) / (pow - 1);
+      }
+    }
+
+    function simulateMortgage(extraMonthly) {
+      if (mortgageBalance <= 0) {
+        return { months: 0, totalInterest: 0, totalPaid: 0 };
+      }
+      var bal = mortgageBalance;
+      var totalInt = 0;
+      var totalPaid = 0;
+      var months = 0;
+      for (var m = 1; m <= nMonths; m++) {
+        var interest = bal * monthlyRate;
+        totalInt += interest;
+        var pay = Math.min(bal + interest, baseMonthlyPayment + extraMonthly);
+        bal = bal + interest - pay;
+        totalPaid += pay;
+        months = m;
+        if (bal <= 0.005) break;
+      }
+      return {
+        months: months,
+        totalInterest: round2(totalInt),
+        totalPaid: round2(totalPaid)
+      };
+    }
+
+    var baseline = simulateMortgage(0);
+    var withOverpay = simulateMortgage(monthlyOverpayment);
+    var interestSaved = Math.max(0, baseline.totalInterest - withOverpay.totalInterest);
+    var monthsCut = Math.max(0, baseline.months - withOverpay.months);
+
+    return {
+      propertyValue: round2(propertyValue),
+      mortgageBalance: round2(mortgageBalance),
+      totalAssets: round2(totalAssets),
+      totalLiabilities: round2(totalLiabilities),
+      totalNetWorth: round2(totalNetWorth),
+      homeEquity: round2(homeEquity),
+      homeEquityPct: round2(homeEquityPct),
+      totalIsaBalance: round2(totalIsaBalance),
+      isaAnnualLimit: isaLimit,
+      isaUsed2026: round2(isaUsed2026),
+      remainingIsaAllowance: round2(remainingIsaAllowance),
+      baseMonthlyPayment: round2(baseMonthlyPayment),
+      newMonthlyPayment: round2(mortgageBalance > 0 ? baseMonthlyPayment + monthlyOverpayment : 0),
+      baselineMonths: baseline.months,
+      overpayMonths: withOverpay.months,
+      monthsCut: monthsCut,
+      baselineInterest: baseline.totalInterest,
+      overpayInterest: withOverpay.totalInterest,
+      interestSaved: round2(interestSaved)
+    };
+  }
+
   return {
     round2: round2,
     calcPersonalAllowance: calcPersonalAllowance,
@@ -725,6 +810,7 @@
     calcLtdDirector: calcLtdDirector,
     calcFtbSdltLisa: calcFtbSdltLisa,
     calcPensionIht2027: calcPensionIht2027,
-    calcStudentLoanOverpay: calcStudentLoanOverpay
+    calcStudentLoanOverpay: calcStudentLoanOverpay,
+    calcNetWorthIsaMortgage: calcNetWorthIsaMortgage
   };
 });
