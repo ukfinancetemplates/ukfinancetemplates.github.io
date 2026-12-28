@@ -13,6 +13,8 @@
 - UK Student Loan Overpayment Calculator: https://ukfinancetemplates.github.io/student-loan-overpay/
 - UK First-Time Buyer Stamp Duty & LISA Calculator: https://ukfinancetemplates.github.io/uk-first-time-buyer-sdlt-lisa-calculator-2026-27/
 - UK Net Worth, ISA & Mortgage Payoff Calculator: https://ukfinancetemplates.github.io/uk-net-worth-isa-mortgage-calculator/
+- UK CIS Subcontractor Tax Refund Calculator: https://ukfinancetemplates.github.io/uk-cis-subcontractor-refund-calculator/
+- UK IR35 Umbrella vs Ltd Calculator: https://ukfinancetemplates.github.io/uk-ir35-umbrella-contractor-calculator/
 
 ## Spreadsheet Library
 - Full Template Directory: https://ukfinancetemplates.github.io/templates/

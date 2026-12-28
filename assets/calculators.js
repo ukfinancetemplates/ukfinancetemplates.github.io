@@ -715,6 +715,99 @@
     render(false);
   }
 
+  function initCisRefund(form, rates) {
+    function render(pushUrl) {
+      var res = window.UKTaxEngine.calcCisRefund({
+        grossInvoiced: form.elements.grossInvoiced.value,
+        materialsCost: form.elements.materialsCost.value,
+        cisStatus: form.elements.cisStatus.value,
+        otherExpenses: form.elements.otherExpenses.value
+      }, rates);
+
+      if (res.isRefund) {
+        setText("out-cis-hero-label", "Estimated HMRC CIS Tax Refund Due");
+        setText("out-cis-hero-value", gbp(res.refundOrPayable));
+        setText("out-cis-hero-sub", "CIS deducted " + gbp(res.cisDeducted) + " minus Self-Assessment bill " + gbp(res.totalTaxAndNi));
+        setClass("out-cis-banner", "status-banner", "is-good");
+        setText("out-cis-banner", "Your contractor CIS deductions exceed your 2026/27 Income Tax and Class 4 NI bill by " + gbp(res.refundOrPayable) + ".");
+      } else {
+        setText("out-cis-hero-label", "Estimated Extra Balancing Payment Due");
+        setText("out-cis-hero-value", gbp(Math.abs(res.refundOrPayable)));
+        setText("out-cis-hero-sub", "Self-Assessment bill " + gbp(res.totalTaxAndNi) + " exceeds CIS deducted " + gbp(res.cisDeducted));
+        setClass("out-cis-banner", "status-banner", "is-warn");
+        setText("out-cis-banner", "Set aside " + gbp(Math.abs(res.refundOrPayable)) + " extra for your 31 January Self-Assessment balancing payment.");
+      }
+
+      setText("out-net-labour", gbp(res.netLabour));
+      setText("out-cis-deducted", gbp(res.cisDeducted) + " (" + res.cisRatePct.toFixed(0) + "%)");
+      setText("out-taxable-profit", gbp(res.taxableProfit));
+      setText("out-income-tax", gbp(res.incomeTax));
+      setText("out-class4-ni", gbp(res.class4NI));
+      setText("out-total-liability", gbp(res.totalTaxAndNi));
+      setText("out-net-kept", gbp(res.netCashKept));
+
+      renderStackedBar("out-bar", [
+        { label: "Net Cash Kept", value: res.netCashKept, color: "#14533C" },
+        { label: "Tax & Class 4 NI", value: res.totalTaxAndNi, color: "#2563EB" },
+        { label: "Materials & Costs", value: res.materialsCost + res.otherExpenses, color: "#D97706" }
+      ]);
+      if (pushUrl) syncQueryParams(form);
+    }
+    readQueryParams(form);
+    bindPresets(form, render);
+    form.addEventListener("input", function () { render(true); });
+    form.addEventListener("change", function () { render(true); });
+    render(false);
+  }
+
+  function initIr35Umbrella(form, rates) {
+    function render(pushUrl) {
+      var res = window.UKTaxEngine.calcIr35Umbrella({
+        dayRate: form.elements.dayRate.value,
+        workingDays: form.elements.workingDays.value,
+        umbrellaMarginWeekly: form.elements.umbrellaMarginWeekly.value,
+        apprenticeshipLevy: form.elements.apprenticeshipLevy.checked,
+        ltdExpensesAnnual: form.elements.ltdExpensesAnnual.value,
+        directorSalary: form.elements.directorSalary.value,
+        soleDirector: form.elements.soleDirector.checked
+      }, rates);
+
+      if (res.outsideVsInsideDiff >= 0) {
+        setText("out-ir35-hero-value", "+" + gbp(res.outsideVsInsideDiff) + "/yr");
+        setText("out-ir35-hero-sub", "Outside IR35 Ltd keeps " + gbp(res.outsideNetPay) + " vs " + gbp(res.umbrellaNetPay) + " inside an umbrella (" + gbp(res.outsideMonthlyDiff) + "/mo more)");
+        setClass("out-ir35-banner", "status-banner", "is-good");
+        setText("out-ir35-banner", "Outside IR35 Limited Company retains " + gbp(res.outsideVsInsideDiff) + " more net take-home a year at 2026/27 rates.");
+      } else {
+        setText("out-ir35-hero-value", gbp(res.outsideVsInsideDiff) + "/yr");
+        setText("out-ir35-hero-sub", "Inside IR35 umbrella keeps " + gbp(res.umbrellaNetPay) + " vs " + gbp(res.outsideNetPay) + " via Ltd");
+        setClass("out-ir35-banner", "status-banner", "is-warn");
+        setText("out-ir35-banner", "At these expenses and salary settings, Inside IR35 umbrella net pay leads by " + gbp(Math.abs(res.outsideVsInsideDiff)) + " a year.");
+      }
+
+      setText("out-gross-billing", gbp(res.grossBilling));
+      setText("out-umb-assignment", gbp(res.assignmentRate));
+      setText("out-umb-emp-costs", gbp(res.umbrellaEmployerNI + res.apprenticeshipLevy));
+      setText("out-umb-gross-sal", gbp(res.umbrellaGrossSalary));
+      setText("out-umb-personal-tax", gbp(res.umbrellaIncomeTax + res.umbrellaEmployeeNI));
+      setText("out-umb-net", gbp(res.umbrellaNetPay));
+      setText("out-ltd-corp-tax", gbp(res.outsideCorpTax + res.outsideEmployerNI));
+      setText("out-ltd-personal-tax", gbp(res.outsidePersonalTax));
+      setText("out-ltd-net", gbp(res.outsideNetPay));
+
+      renderStackedBar("out-bar", [
+        { label: "Inside IR35 Net", value: res.umbrellaNetPay, color: "#2563EB" },
+        { label: "Outside IR35 Net", value: res.outsideNetPay, color: "#14533C" },
+        { label: "Inside Tax & Margin", value: Math.max(0, res.grossBilling - res.umbrellaNetPay), color: "#D97706" }
+      ]);
+      if (pushUrl) syncQueryParams(form);
+    }
+    readQueryParams(form);
+    bindPresets(form, render);
+    form.addEventListener("input", function () { render(true); });
+    form.addEventListener("change", function () { render(true); });
+    render(false);
+  }
+
   function initTemplatesFilter() {
     var filterBtns = document.querySelectorAll(".filter-btn[data-filter]");
     var cards = document.querySelectorAll(".template-item[data-group]");
@@ -768,5 +861,7 @@
     else if (kind === "pension-iht") initPensionIht(form, rates);
     else if (kind === "student-loan") initStudentLoanOverpay(form, rates);
     else if (kind === "net-worth-isa-mortgage") initNetWorthIsaMortgage(form, rates);
+    else if (kind === "cis-refund") initCisRefund(form, rates);
+    else if (kind === "ir35-umbrella") initIr35Umbrella(form, rates);
   });
 })();

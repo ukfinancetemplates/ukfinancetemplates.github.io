@@ -795,6 +795,114 @@
     };
   }
 
+  function calcCisRefund(input, rates) {
+    var grossInvoiced = Math.max(0, num(input.grossInvoiced, 0));
+    var materialsCost = Math.min(grossInvoiced, Math.max(0, num(input.materialsCost, 0)));
+    var cisStatus = input.cisStatus || "registered";
+    var otherExpenses = Math.max(0, num(input.otherExpenses, 0));
+
+    var cisCfg = (rates && rates.cis_construction) || {
+      registered_deduction_rate: 0.2,
+      unregistered_deduction_rate: 0.3,
+      gross_payment_rate: 0.0
+    };
+    var cisRate = cisStatus === "unregistered"
+      ? cisCfg.unregistered_deduction_rate
+      : (cisStatus === "gross" ? cisCfg.gross_payment_rate : cisCfg.registered_deduction_rate);
+
+    var netLabour = Math.max(0, grossInvoiced - materialsCost);
+    var cisDeducted = netLabour * cisRate;
+    var taxableProfit = Math.max(0, netLabour - otherExpenses);
+
+    var itRes = calcIncomeTax(taxableProfit, rates, 0);
+    var c4Res = calcClass4NI(taxableProfit, rates);
+    var totalTaxAndNi = itRes.totalTax + c4Res.totalNI;
+    var refundOrPayable = cisDeducted - totalTaxAndNi;
+    var netCashKept = Math.max(0, grossInvoiced - materialsCost - otherExpenses - totalTaxAndNi);
+
+    return {
+      grossInvoiced: round2(grossInvoiced),
+      materialsCost: round2(materialsCost),
+      netLabour: round2(netLabour),
+      cisStatus: cisStatus,
+      cisRatePct: round2(cisRate * 100),
+      cisDeducted: round2(cisDeducted),
+      otherExpenses: round2(otherExpenses),
+      taxableProfit: round2(taxableProfit),
+      personalAllowance: itRes.personalAllowance,
+      incomeTax: itRes.totalTax,
+      class4NI: c4Res.totalNI,
+      totalTaxAndNi: round2(totalTaxAndNi),
+      refundOrPayable: round2(refundOrPayable),
+      isRefund: refundOrPayable >= 0,
+      netCashKept: round2(netCashKept)
+    };
+  }
+
+  function calcIr35Umbrella(input, rates) {
+    var dayRate = Math.max(0, num(input.dayRate, 0));
+    var workingDays = Math.max(0, Math.min(365, num(input.workingDays, 220)));
+    var umbrellaMarginWeekly = Math.max(0, num(input.umbrellaMarginWeekly, 25));
+    var apprenticeshipLevy = input.apprenticeshipLevy !== undefined ? Boolean(input.apprenticeshipLevy) : true;
+    var ltdExpensesAnnual = Math.max(0, num(input.ltdExpensesAnnual, 3000));
+    var directorSalary = Math.max(0, num(input.directorSalary, rates.income_tax_ewni.personal_allowance_gbp));
+    var soleDirector = input.soleDirector !== undefined ? Boolean(input.soleDirector) : true;
+
+    var grossBilling = dayRate * workingDays;
+    var annualMargin = Math.min(grossBilling, umbrellaMarginWeekly * 52);
+    var assignmentRate = Math.max(0, grossBilling - annualMargin);
+
+    var empCfg = rates.national_insurance.class_1_employer;
+    var secThresh = empCfg.secondary_threshold_annual;
+    var empRate = empCfg.rate;
+    var levyRate = apprenticeshipLevy ? 0.005 : 0.0;
+
+    var grossSalary = 0;
+    if (assignmentRate <= secThresh * (1 + levyRate)) {
+      grossSalary = assignmentRate / (1 + levyRate);
+    } else {
+      grossSalary = (assignmentRate + secThresh * empRate) / (1 + empRate + levyRate);
+    }
+
+    var employerNI = Math.max(0, grossSalary - secThresh) * empRate;
+    var levy = grossSalary * levyRate;
+    var umbTax = calcIncomeTax(grossSalary, rates, 0).totalTax;
+    var umbNi = calcClass1NI(grossSalary, rates).totalNI;
+    var umbrellaNetPay = Math.max(0, grossSalary - umbTax - umbNi);
+
+    var ltdCompanyProfit = Math.max(0, grossBilling - ltdExpensesAnnual);
+    var ltdRes = calcLtdDirector({
+      companyProfit: ltdCompanyProfit,
+      directorSalary: directorSalary,
+      soleDirector: soleDirector,
+      unpaidDla: 0
+    }, rates);
+
+    var outsideNetPay = ltdRes.netDirectorTakeHome;
+    var outsideVsInsideDiff = round2(outsideNetPay - umbrellaNetPay);
+
+    return {
+      dayRate: round2(dayRate),
+      workingDays: workingDays,
+      grossBilling: round2(grossBilling),
+      annualMargin: round2(annualMargin),
+      assignmentRate: round2(assignmentRate),
+      umbrellaGrossSalary: round2(grossSalary),
+      umbrellaEmployerNI: round2(employerNI),
+      apprenticeshipLevy: round2(levy),
+      umbrellaIncomeTax: round2(umbTax),
+      umbrellaEmployeeNI: round2(umbNi),
+      umbrellaNetPay: round2(umbrellaNetPay),
+      outsideCompanyProfit: round2(ltdCompanyProfit),
+      outsideEmployerNI: ltdRes.employerNI,
+      outsideCorpTax: ltdRes.corporationTax,
+      outsidePersonalTax: round2(ltdRes.salaryIncomeTax + ltdRes.employeeNI + ltdRes.dividendTax),
+      outsideNetPay: round2(outsideNetPay),
+      outsideVsInsideDiff: outsideVsInsideDiff,
+      outsideMonthlyDiff: round2(outsideVsInsideDiff / 12)
+    };
+  }
+
   return {
     round2: round2,
     calcPersonalAllowance: calcPersonalAllowance,
@@ -811,6 +919,8 @@
     calcFtbSdltLisa: calcFtbSdltLisa,
     calcPensionIht2027: calcPensionIht2027,
     calcStudentLoanOverpay: calcStudentLoanOverpay,
-    calcNetWorthIsaMortgage: calcNetWorthIsaMortgage
+    calcNetWorthIsaMortgage: calcNetWorthIsaMortgage,
+    calcCisRefund: calcCisRefund,
+    calcIr35Umbrella: calcIr35Umbrella
   };
 });
