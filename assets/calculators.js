@@ -844,7 +844,33 @@
     });
   }
 
+  function initUrgencyBanner() {
+    var banner = document.querySelector("[data-urgency-banner]");
+    if (!banner) return;
+    var key = "ukft_sa_banner_dismissed";
+    try {
+      if (window.sessionStorage && window.sessionStorage.getItem(key) === "1") {
+        banner.setAttribute("hidden", "");
+        return;
+      }
+    } catch (err) {
+      // Ignore storage access errors
+    }
+    var btn = banner.querySelector("[data-dismiss-urgency]");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        banner.setAttribute("hidden", "");
+        try {
+          if (window.sessionStorage) window.sessionStorage.setItem(key, "1");
+        } catch (err) {
+          // Ignore storage access errors
+        }
+      });
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    initUrgencyBanner();
     initTemplatesFilter();
     initShareButtons();
     var form = document.querySelector("form[data-calculator]");

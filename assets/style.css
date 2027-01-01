@@ -870,3 +870,60 @@ details.faq-item p {
   font-size: 0.84rem;
   padding: 7px 12px;
 }
+
+.urgency-banner {
+  background: var(--bg-warn-soft);
+  border-bottom: 1px solid #FCD34D;
+  color: var(--amber-warn);
+  font-size: 0.9rem;
+  padding: 10px 0;
+}
+
+.urgency-banner[hidden] {
+  display: none;
+}
+
+.urgency-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.urgency-banner-text {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.urgency-dismiss {
+  appearance: none;
+  background: transparent;
+  border: 1px solid #D97706;
+  color: var(--amber-warn);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.urgency-dismiss:hover {
+  background: #FDE68A;
+}
+
+.btl-extension-callout {
+  background: var(--bg-card);
+  border: 1px solid var(--border-stone);
+  border-left: 4px solid var(--green-primary);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
